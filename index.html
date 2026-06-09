@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArabLingo MI - Game Bahasa Arab Kelas 3</title>
+  <meta name="description" content="Game edukasi Bahasa Arab untuk siswa kelas 3 Madrasah Ibtidaiyah." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+</head>
+<body>
+  <!-- HALAMAN PEMBUKA / LOADING -->
+  <div id="splash" class="splash-screen">
+    <div class="splash-logo-wrap">
+      <img src="assets/logo.svg" alt="Logo ArabLingo" class="splash-logo" />
+      <h1>ArabLingo MI</h1>
+      <p>Belajar Bahasa Arab jadi seru!</p>
+    </div>
+    <div class="loading-area" aria-label="Sedang memuat aplikasi">
+      <div class="loading-bar"><span></span></div>
+      <small>Memuat petualangan belajar...</small>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <main id="app" class="app hidden">
+    <header class="topbar">
+      <button class="brand" onclick="showSection('home')" aria-label="Kembali ke beranda">
+        <img src="assets/logo.svg" alt="Logo" />
+        <span>ArabLingo MI</span>
+      </button>
+      <nav class="nav-actions" aria-label="Navigasi utama">
+        <button onclick="showSection('home')">Beranda</button>
+        <button onclick="showSection('materials')">Materi</button>
+        <button onclick="showSection('studentDashboard')">Dashboard Siswa</button>
+        <button onclick="showSection('leaderboard')">Leaderboard</button>
+        <button onclick="showSection('tutor')">AI Tutor</button>
+        <button onclick="showSection('admin')">Guru</button>
+        <button id="themeBtn" onclick="toggleTheme()">🌙</button>
+      </nav>
+    </header>
+
+    <!-- BERANDA -->
+    <section id="home" class="page active">
+      <div class="hero-card">
+        <div>
+          <span class="pill">Kelas 3 Madrasah Ibtidaiyah</span>
+          <h2>Belajar Bahasa Arab bertahap seperti bermain game.</h2>
+          <p>Mulai dari mufrodat, angka, warna, keluarga, profesi, buah, isim isyarah, sampai latihan At-Ta’aruf.</p>
+          <div class="student-quick-form">
+            <input id="studentName" type="text" placeholder="Tulis nama siswa" />
+            <label class="upload-label">
+              📷 Foto
+              <input id="studentPhoto" type="file" accept="image/*" />
+            </label>
+            <button class="primary" onclick="saveStudentProfile()">Simpan Nama</button>
+          </div>
+        </div>
+        <div class="owl-card" aria-hidden="true">
+          <img src="assets/logo.svg" alt="Maskot ArabLingo" />
+          <strong>يَلّا نَتَعَلَّمْ</strong>
+          <span>Ayo belajar!</span>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="homeStats"></div>
+
+      <h3 class="section-title">Menu Utama</h3>
+      <div class="menu-grid">
+        <button class="menu-card green" onclick="showSection('materials')">
+          <span>📚</span><strong>Materi</strong><small>Mufrodat hewan dan cerita pendek</small>
+        </button>
+        <button class="menu-card" onclick="startLevel(1)">
+          <span>1️⃣</span><strong>Game Level 1</strong><small>Mudah: 10 soal</small>
+        </button>
+        <button class="menu-card" onclick="startLevel(2)">
+          <span>2️⃣</span><strong>Game Level 2</strong><small>Sedang: 15 soal</small>
+        </button>
+        <button class="menu-card" onclick="startLevel(3)">
+          <span>3️⃣</span><strong>Game Level 3</strong><small>Mulai sulit: 20 soal</small>
+        </button>
+        <button class="menu-card" onclick="startLevel(4)">
+          <span>4️⃣</span><strong>Game Level 4</strong><small>Kalimat dan isim isyarah</small>
+        </button>
+        <button class="menu-card" onclick="startLevel(5)">
+          <span>5️⃣</span><strong>Game Level 5</strong><small>At-Ta’aruf</small>
+        </button>
+        <button class="menu-card purple" onclick="showFinalScore()">
+          <span>🏆</span><strong>Nilai Akhir</strong><small>Terbuka setelah semua level selesai</small>
+        </button>
+        <button class="menu-card blue" onclick="showSection('admin')">
+          <span>👩‍🏫</span><strong>Halaman Guru</strong><small>Lihat hasil dan tambah soal</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- MATERI -->
+    <section id="materials" class="page">
+      <div class="page-heading">
+        <span class="pill">Materi Belajar</span>
+        <h2>Mufrodat dan Cerita Pendek</h2>
+        <p>Materi utama bertema hewan, dilengkapi tambahan kosakata sesuai soal.</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchMaterialTab('animals', this)">Hewan</button>
+        <button class="tab" onclick="switchMaterialTab('topics', this)">Topik Soal</button>
+        <button class="tab" onclick="switchMaterialTab('story', this)">Cerita</button>
+        <button class="tab" onclick="switchMaterialTab('custom', this)">Materi Guru</button>
+      </div>
+
+      <div id="materialAnimals" class="tab-panel active"></div>
+      <div id="materialTopics" class="tab-panel"></div>
+      <div id="materialStory" class="tab-panel story-card"></div>
+      <div id="materialCustom" class="tab-panel"></div>
+    </section>
+
+    <!-- GAME/KUIS -->
+    <section id="game" class="page">
+      <div class="game-shell">
+        <aside class="level-sidebar">
+          <h3>Level</h3>
+          <div id="levelList" class="level-list"></div>
+        </aside>
+        <div class="quiz-card">
+          <div class="quiz-top">
+            <div>
+              <span id="levelBadge" class="pill">Level</span>
+              <h2 id="quizTitle">Judul Kuis</h2>
+            </div>
+            <div class="heart-box" id="heartBox">❤️❤️❤️</div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><span id="quizProgress"></span></div>
+            <small id="quizCounter">Soal 1/10</small>
+          </div>
+          <div id="questionArea" class="question-area"></div>
+          <div id="feedback" class="feedback" role="status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NILAI AKHIR -->
+    <section id="finalScore" class="page">
+      <div class="page-heading">
+        <span class="pill">Nilai Akhir</span>
+        <h2>Rekapitulasi Seluruh Level</h2>
+        <p>Halaman ini hanya terbuka jika level 1 sampai level 5 sudah selesai.</p>
+      </div>
+      <div id="finalScoreContent"></div>
+    </section>
+
+    <!-- DASHBOARD SISWA -->
+    <section id="studentDashboard" class="page">
+      <div class="page-heading">
+        <span class="pill">Dashboard Siswa</span>
+        <h2>Perkembangan Belajar</h2>
+      </div>
+      <div id="studentDashboardContent"></div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section id="leaderboard" class="page">
+      <div class="page-heading">
+        <span class="pill">Leaderboard</span>
+        <h2>Peringkat Belajar</h2>
+      </div>
+      <div id="leaderboardContent"></div>
+    </section>
+
+    <!-- AI TUTOR -->
+    <section id="tutor" class="page">
+      <div class="page-heading">
+        <span class="pill">AI Tutor Demo</span>
+        <h2>Tanya Bahasa Arab</h2>
+        <p>Chatbot ini masih versi demo berbasis aturan. Bisa menjelaskan kosakata, nahwu dasar, sharaf dasar, dan contoh kalimat sederhana.</p>
+      </div>
+      <div class="chat-card">
+        <div id="chatLog" class="chat-log"></div>
+        <div class="chat-input">
+          <input id="tutorInput" type="text" placeholder="Contoh: apa arti بيت?" onkeydown="if(event.key==='Enter') askTutor()" />
+          <button class="primary" onclick="askTutor()">Kirim</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GURU/ADMIN -->
+    <section id="admin" class="page">
+      <div class="page-heading">
+        <span class="pill">Dashboard Guru/Admin</span>
+        <h2>Kelola Materi, Soal, dan Hasil Siswa</h2>
+      </div>
+
+      <div id="teacherLogin" class="admin-login card">
+        <h3>Login Guru</h3>
+        <p>Password awal: <code>guru123</code>. Password dapat diganti melalui panel guru.</p>
+        <input id="teacherPassword" type="password" placeholder="Masukkan password guru" />
+        <button class="primary" onclick="loginTeacher()">Masuk</button>
+      </div>
+
+      <div id="teacherPanel" class="teacher-panel hidden">
+        <div class="admin-actions">
+          <button onclick="renderTeacherData()">🔄 Muat Ulang</button>
+          <button onclick="exportExcel()">📊 Ekspor Excel</button>
+          <button onclick="printResultsPdf()">🧾 Ekspor PDF</button>
+          <button onclick="logoutTeacher()">Keluar</button>
+        </div>
+
+        <div class="admin-grid">
+          <div class="card">
+            <h3>Tambah Materi</h3>
+            <input id="materialTitle" type="text" placeholder="Judul materi" />
+            <textarea id="materialBody" placeholder="Isi materi singkat"></textarea>
+            <button class="primary" onclick="addCustomMaterial()">Tambah Materi</button>
+            <div id="adminMaterialList" class="mini-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Tambah Soal</h3>
+            <select id="newQuestionLevel">
+              <option value="1">Level 1</option>
+              <option value="2">Level 2</option>
+              <option value="3">Level 3</option>
+              <option value="4">Level 4</option>
+              <option value="5">Level 5</option>
+            </select>
+            <select id="newQuestionType">
+              <option value="choice">Pilihan Ganda</option>
+              <option value="text">Mengetik Jawaban</option>
+            </select>
+            <textarea id="newQuestionPrompt" placeholder="Tulis pertanyaan"></textarea>
+            <input id="newQuestionOptions" type="text" placeholder="Pilihan, pisahkan dengan tanda | contoh: Buku|Meja|Pena" />
+            <input id="newQuestionAnswer" type="text" placeholder="Jawaban benar" />
+            <button class="primary" onclick="addQuestionFromTeacher()">Tambah Soal</button>
+            <small>Soal tambahan tersimpan di browser. Jika Firebase aktif, hasil siswa dapat dikirim online.</small>
+          </div>
+
+          <div class="card">
+            <h3>Ganti Password Guru</h3>
+            <input id="newTeacherPassword" type="password" placeholder="Password baru" />
+            <button onclick="changeTeacherPassword()">Simpan Password</button>
+          </div>
+        </div>
+
+        <div class="card wide">
+          <h3>Statistik Siswa</h3>
+          <div id="teacherStats"></div>
+          <div class="table-wrap">
+            <table id="resultsTable">
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Level</th>
+                  <th>Skor</th>
+                  <th>Benar</th>
+                  <th>Salah</th>
+                  <th>XP</th>
+                  <th>Waktu</th>
+                  <th>Tanggal</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Firebase compat CDN. Game tetap berjalan jika Firebase belum diaktifkan. -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

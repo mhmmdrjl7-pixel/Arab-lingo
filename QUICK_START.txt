@@ -1,0 +1,15 @@
+CARA CEPAT MENJALANKAN ARABLINGO MI
+
+1. Ekstrak folder arablingo-mi.
+2. Klik dua kali index.html.
+3. Isi nama siswa.
+4. Mulai dari Game Level 1.
+5. Password guru awal: guru123.
+
+Jika ingin upload ke GitHub Pages:
+- Upload semua file ke repository.
+- Settings > Pages > pilih main/root > Save.
+
+Jika ingin pakai Firebase:
+- Isi firebase-config.js.
+- Ubah enabled: false menjadi enabled: true.
